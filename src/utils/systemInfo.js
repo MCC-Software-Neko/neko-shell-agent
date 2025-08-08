@@ -1,10 +1,69 @@
 const si = require('systeminformation');
 const { exec } = require('child_process');
 const { promisify } = require('util');
+const os = require('os');
 
 const execAsync = promisify(exec);
 
 class SystemInfo {
+    constructor() {
+        this.isWindows = os.platform() === 'win32';
+    }
+
+    // Windows下执行命令并处理编码
+    async execWithEncoding(command) {
+        if (!this.isWindows) {
+            return await execAsync(command);
+        }
+
+        try {
+            // Windows下设置UTF-8编码环境
+            const options = {
+                encoding: 'buffer',
+                env: {
+                    ...process.env,
+                    PYTHONIOENCODING: 'utf-8'
+                }
+            };
+
+            const { stdout, stderr } = await execAsync(command, options);
+            
+            // 处理输出编码
+            const iconv = require('iconv-lite');
+            
+            let decodedStdout = '';
+            let decodedStderr = '';
+            
+            if (stdout) {
+                // 尝试UTF-8，失败则用GBK
+                try {
+                    const utf8Result = stdout.toString('utf8');
+                    decodedStdout = utf8Result.includes('\uFFFD') ? 
+                        iconv.decode(stdout, 'gbk') : utf8Result;
+                } catch (e) {
+                    decodedStdout = iconv.decode(stdout, 'gbk');
+                }
+            }
+            
+            if (stderr) {
+                try {
+                    const utf8Result = stderr.toString('utf8');
+                    decodedStderr = utf8Result.includes('\uFFFD') ? 
+                        iconv.decode(stderr, 'gbk') : utf8Result;
+                } catch (e) {
+                    decodedStderr = iconv.decode(stderr, 'gbk');
+                }
+            }
+
+            return {
+                stdout: decodedStdout,
+                stderr: decodedStderr
+            };
+        } catch (error) {
+            // 如果iconv-lite不可用，回退到普通执行
+            return await execAsync(command);
+        }
+    }
     async getSystemInfo() {
         try {
             const [
@@ -120,11 +179,11 @@ class SystemInfo {
                                        pm.name === 'choco' ? 'where choco' :
                                        'which npm';
                     
-                    await execAsync(checkCommand);
+                    await this.execWithEncoding(checkCommand);
                     
                     // 如果存在，获取包数量
-                    const { stdout } = await execAsync(pm.command);
-                    const count = parseInt(stdout.trim()) || 0;
+                    const { stdout: packageOutput } = await this.execWithEncoding(pm.command);
+                    const count = parseInt(packageOutput.trim()) || 0;
                     results[pm.name] = {
                         available: true,
                         count: count
@@ -169,8 +228,8 @@ class SystemInfo {
                         versionCommand = `${shellName} --version 2>/dev/null || echo "version unknown"`;
                 }
                 
-                const { stdout } = await execAsync(versionCommand);
-                version = stdout.trim().split('\n')[0];
+                const { stdout: versionOutput } = await this.execWithEncoding(versionCommand);
+                version = versionOutput.trim().split('\n')[0];
             } catch (error) {
                 // 如果获取版本失败，保持 unknown
             }

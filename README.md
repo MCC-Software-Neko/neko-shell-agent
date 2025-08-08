@@ -233,6 +233,34 @@ node index.js info
 - 智能的用户交互流程
 - 清晰的状态反馈
 
+## ❓ 常见问题
+
+### Windows 用户
+
+**Q: 命令输出显示乱码怎么办？**
+A: 项目已自动处理大部分 Windows 编码问题。如仍有乱码，请：
+1. 在命令行中运行 `chcp 65001` 设置UTF-8编码
+2. 或在 PowerShell 中运行 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`
+3. 如果问题持续，请提交Issue
+
+**Q: 提示权限不足怎么办？**
+A: 某些系统命令需要管理员权限，请以管理员身份运行命令提示符或PowerShell。
+
+### 所有平台
+
+**Q: AI 无法连接或响应错误？**
+A: 请检查：
+1. `.env` 文件中的 API 密钥是否正确
+2. 网络连接是否正常
+3. API 服务是否可用
+4. API 密钥是否有足够的余额
+
+**Q: Web界面无法访问？**
+A: 请确认：
+1. 是否已设置访问密码（`npm run cli` → `setpass 你的密码`）
+2. 端口3000是否被占用
+3. 防火墙是否阻止了连接
+
 ## 🤝 贡献
 
 欢迎提交Issue和Pull Request！

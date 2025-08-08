@@ -162,7 +162,20 @@ npm run info
 1. 以管理员身份运行命令提示符
 2. 或者使用：`npm install --no-optional`
 
-### 问题4：Git克隆失败
+### 问题4：命令输出乱码
+**原因：** Windows系统编码问题
+**解决方案：**
+1. 设置控制台为UTF-8编码：
+```cmd
+chcp 65001
+```
+2. 或者在PowerShell中运行：
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+```
+3. 项目已自动处理大部分编码问题，如仍有乱码请报告Issue
+
+### 问题5：Git克隆失败
 **解决方案：**
 1. 检查网络连接
 2. 尝试使用HTTPS：`git clone https://github.com/MCC-Software-Neko/neko-shell-agent.git`

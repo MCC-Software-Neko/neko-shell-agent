@@ -1,11 +1,41 @@
 const { spawn } = require('child_process');
 const EventEmitter = require('events');
+const os = require('os');
 
 class CommandExecutor extends EventEmitter {
     constructor() {
         super();
         this.currentProcess = null;
         this.isRunning = false;
+        this.isWindows = os.platform() === 'win32';
+    }
+
+    // Windows下解码输出
+    decodeOutput(data) {
+        if (!this.isWindows) {
+            return data.toString('utf8');
+        }
+        
+        try {
+            const iconv = require('iconv-lite');
+            
+            // 尝试UTF-8解码
+            const utf8Result = data.toString('utf8');
+            
+            // 检测是否包含乱码字符（替换字符 U+FFFD）
+            if (!utf8Result.includes('\uFFFD')) {
+                return utf8Result;
+            }
+            
+            // UTF-8失败，尝试GBK
+            const gbkResult = iconv.decode(data, 'gbk');
+            return gbkResult;
+            
+        } catch (error) {
+            // 所有编码都失败，回退到原始字符串
+            console.warn('编码解析失败，使用原始输出:', error.message);
+            return data.toString('binary');
+        }
     }
 
     async executeCommand(command, options = {}) {
@@ -23,11 +53,23 @@ class CommandExecutor extends EventEmitter {
             this.emit('start', { command, timestamp: new Date() });
 
             // 创建子进程
-            this.currentProcess = spawn(cmd, args, {
+            const spawnOptions = {
                 shell: true,
                 stdio: ['pipe', 'pipe', 'pipe'],
                 ...options
-            });
+            };
+
+            // Windows下设置编码环境
+            if (this.isWindows) {
+                spawnOptions.env = {
+                    ...process.env,
+                    ...options.env,
+                    // 设置代码页为UTF-8，减少乱码问题
+                    PYTHONIOENCODING: 'utf-8'
+                };
+            }
+
+            this.currentProcess = spawn(cmd, args, spawnOptions);
 
             let stdout = '';
             let stderr = '';
@@ -35,7 +77,7 @@ class CommandExecutor extends EventEmitter {
 
             // 监听输出
             this.currentProcess.stdout.on('data', (data) => {
-                const output = data.toString();
+                const output = this.decodeOutput(data);
                 stdout += output;
                 
                 // 检测是否需要用户交互
@@ -51,7 +93,7 @@ class CommandExecutor extends EventEmitter {
             });
 
             this.currentProcess.stderr.on('data', (data) => {
-                const output = data.toString();
+                const output = this.decodeOutput(data);
                 stderr += output;
                 this.emit('stderr', output);
             });
