@@ -2,7 +2,36 @@
 
 本教程将指导您在Termux（Android终端模拟器）中安装和配置Neko Shell Agent。
 
-## 📋 系统要求
+## � 快速开始（TL;DR）
+
+```bash
+# 更新Termux
+pkg update && pkg upgrade
+
+# 安装依赖
+pkg install git nodejs
+
+# 克隆项目
+git clone https://github.com/MCC-Software-Neko/neko-shell-agent.git
+cd neko-shell-agent
+
+# 使用Termux优化配置
+wget https://raw.githubusercontent.com/MCC-Software-Neko/neko-shell-agent/main/package-termux.json
+mv package.json package.json.backup
+mv package-termux.json package.json
+
+# 安装依赖
+npm install
+
+# 配置API密钥
+cp .env.example .env
+nano .env  # 编辑API密钥
+
+# 启动Web服务
+npm run web
+```
+
+## �📋 系统要求
 
 - Android 7.0+ 
 - Termux应用（从F-Droid或GitHub下载）
@@ -102,16 +131,54 @@ cd neko-shell-agent-main
 
 ## 📦 步骤7: 安装依赖
 
+⚠️ **重要**：Termux环境下bcrypt库存在兼容性问题，建议使用专用配置：
+
+### 方法一：使用Termux专用配置（推荐）
+
 ```bash
+# 下载专用的package文件
+wget https://raw.githubusercontent.com/MCC-Software-Neko/neko-shell-agent/main/package-termux.json
+
+# 备份原配置并替换
+mv package.json package.json.backup
+mv package-termux.json package.json
+
+# 安装依赖
 npm install
 ```
 
-如果遇到编译错误，可能需要安装构建工具：
+### 方法二：手动配置
+
+如果上述方法不可用，可以手动处理bcrypt问题：
 
 ```bash
-pkg install python make clang
+# 先尝试正常安装
+npm install
+
+# 如果bcrypt安装失败，卸载并使用替代方案
+npm uninstall bcrypt
+npm install bcryptjs
+
+# 然后安装其他依赖
+npm install iconv-lite
+```
+
+### 方法三：完整编译环境（高级用户）
+
+如果必须使用原生bcrypt，可以尝试安装完整编译环境：
+
+```bash
+# 安装编译工具链
+pkg install python make clang ndk-multilib
+
+# 配置环境变量
+export ANDROID_NDK_HOME=$PREFIX/libexec/ndk
+
+# 重试安装
 npm install
 ```
+
+**注意**：方法三成功率不高，且配置复杂，建议使用方法一。
 
 ## ⚙️ 步骤8: 配置环境变量
 
@@ -248,17 +315,34 @@ npm install
 - 尝试使用http://192.168.x.x:3000（你的局域网IP）
 
 ### 问题3：bcrypt编译失败
+**现象：** npm安装时提示bcrypt编译错误
 **解决方案：**
 ```bash
-# 安装必要的构建工具
-pkg install python make clang libc++
-
-# 清理并重新安装
-rm -rf node_modules package-lock.json
+# 方法1：使用Termux专用配置（推荐）
+wget https://raw.githubusercontent.com/MCC-Software-Neko/neko-shell-agent/main/package-termux.json
+mv package.json package.json.backup
+mv package-termux.json package.json
 npm install
+
+# 方法2：手动替换bcrypt
+npm uninstall bcrypt
+npm install bcryptjs
+
+# 方法3：尝试安装编译环境
+pkg install python make clang ndk-multilib
+export ANDROID_NDK_HOME=$PREFIX/libexec/ndk
+npm install bcrypt --build-from-source
 ```
 
-### 问题4：权限被拒绝
+### 问题4：systeminformation模块错误
+**现象：** 系统信息获取失败
+**解决方案：**
+```bash
+# Termux环境下某些系统信息可能无法获取，这是正常现象
+# 程序会自动处理这些错误并继续运行
+```
+
+### 问题5：权限被拒绝
 **解决方案：**
 ```bash
 # 确保有存储权限
@@ -267,14 +351,6 @@ termux-setup-storage
 # 检查文件权限
 ls -la
 chmod +x index.js
-```
-
-### 问题5：内存不足
-**解决方案：**
-- 关闭其他应用释放内存
-- 使用--max_old_space_size参数：
-```bash
-node --max_old_space_size=512 index.js web
 ```
 
 ## 🔄 更新程序

@@ -1,0 +1,65 @@
+{
+  "name": "neko-shell-agent",
+  "version": "1.0.0",
+  "description": "🐱 Neko Shell Agent - AI 驱动的智能终端助手，支持CLI和Web界面 (Termux优化版)",
+  "main": "index.js",
+  "bin": {
+    "neko-shell-agent": "./index.js",
+    "neko-shell": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "cli": "node index.js cli",
+    "web": "node index.js web",
+    "dev": "nodemon index.js web",
+    "info": "node index.js info",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "ai",
+    "terminal",
+    "shell",
+    "agent",
+    "cli",
+    "web",
+    "command",
+    "automation",
+    "assistant",
+    "termux",
+    "android"
+  ],
+  "author": "MCC-Software-Neko",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MCC-Software-Neko/neko-shell-agent.git"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "bcryptjs": "^2.4.3",
+    "chalk": "^4.1.2",
+    "commander": "^14.0.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "iconv-lite": "^0.6.3",
+    "ora": "^8.2.0",
+    "socket.io": "^4.8.1",
+    "systeminformation": "^5.27.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "termux": {
+    "description": "此版本专为Termux环境优化，使用bcryptjs替代bcrypt以避免编译问题",
+    "optimizations": [
+      "使用纯JavaScript的bcryptjs替代需要原生编译的bcrypt",
+      "保持与主版本的完全兼容性",
+      "避免Android/ARM架构下的编译错误"
+    ]
+  }
+}

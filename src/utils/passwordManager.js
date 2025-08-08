@@ -1,6 +1,18 @@
 const fs = require('fs');
 const path = require('path');
-const bcrypt = require('bcrypt');
+
+// 优先使用bcrypt，如果不可用则使用bcryptjs（Termux兼容性）
+let bcrypt;
+try {
+    bcrypt = require('bcrypt');
+} catch (error) {
+    try {
+        bcrypt = require('bcryptjs');
+        console.log('使用bcryptjs（Termux兼容模式）');
+    } catch (fallbackError) {
+        throw new Error('无法加载密码哈希库，请安装bcrypt或bcryptjs');
+    }
+}
 
 class PasswordManager {
     constructor() {

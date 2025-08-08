@@ -35,10 +35,10 @@
 
 我们为不同平台准备了详细的安装教程，包含从安装Node.js到配置AI API的完整步骤：
 
-- 🪟 **[Windows安装教程](./help/windows-help.md)** - 包含Node.js安装、npm镜像配置、Git使用等
+- 🪟 **[Windows安装教程](./help/windows-help.md)** - 包含Node.js安装、npm镜像配置、编码问题解决等
 - 🍎 **[macOS安装教程](./help/macos-help.md)** - 包含Homebrew、nvm等多种安装方式
 - 🐧 **[Linux安装教程](./help/linux-help.md)** - 支持Ubuntu、CentOS、Arch等主流发行版
-- 📱 **[Termux安装教程](./help/termux-help.md)** - 在Android设备上运行
+- 📱 **[Termux安装教程](./help/termux-help.md)** - 在Android设备上运行，包含bcrypt兼容性解决方案
 
 ### ⚡ 快速安装（有经验的用户）
 
@@ -261,6 +261,20 @@ A: 请确认：
 2. 端口3000是否被占用
 3. 防火墙是否阻止了连接
 
+### Termux 用户
+
+**Q: npm安装时bcrypt编译失败怎么办？**
+A: Termux环境下建议使用专用配置：
+1. 下载专用配置：`wget https://raw.githubusercontent.com/MCC-Software-Neko/neko-shell-agent/main/package-termux.json`
+2. 替换配置：`mv package.json package.json.backup && mv package-termux.json package.json`
+3. 重新安装：`npm install`
+
+**Q: 某些系统信息无法获取？**
+A: 这在Termux环境下是正常现象，程序会自动处理这些错误并继续运行。
+
+**Q: 程序运行缓慢或内存不足？**
+A: 尝试使用内存限制参数：`node --max_old_space_size=512 index.js web`
+
 ## 🤝 贡献
 
 欢迎提交Issue和Pull Request！
@@ -271,7 +285,7 @@ A: 请确认：
 
 ## 👨‍💻 作者
 
-**MCC-Software**
+**MCC-Software-Neko**
 
 ---
 
