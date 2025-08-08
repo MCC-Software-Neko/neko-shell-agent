@@ -1,0 +1,54 @@
+{
+  "name": "neko-shell-agent",
+  "version": "1.0.0",
+  "description": "🐱 Neko Shell Agent - AI 驱动的智能终端助手，支持CLI和Web界面",
+  "main": "index.js",
+  "bin": {
+    "neko-shell-agent": "./index.js",
+    "neko-shell": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "cli": "node index.js cli",
+    "web": "node index.js web",
+    "dev": "nodemon index.js web",
+    "info": "node index.js info",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "ai",
+    "terminal",
+    "shell",
+    "agent",
+    "cli",
+    "web",
+    "command",
+    "automation",
+    "assistant"
+  ],
+  "author": "MCC-Software",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MCC-Software-Neko/neko-shell-agent.git"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "bcrypt": "^5.1.1",
+    "chalk": "^4.1.2",
+    "commander": "^14.0.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "ora": "^8.2.0",
+    "socket.io": "^4.8.1",
+    "systeminformation": "^5.27.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}
